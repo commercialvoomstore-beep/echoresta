@@ -13,6 +13,7 @@ sys.path.insert(0, str(S))
 from metiers import CATEGORIES, METIERS, QUIZ  # noqa: E402
 import seo  # noqa: E402
 import contenu as ct  # noqa: E402
+import guides  # noqa: E402
 import drapeaux  # noqa: E402
 from PIL import Image  # noqa: E402
 
@@ -143,6 +144,10 @@ FOOTER = f'''<footer class="big">
         <h5>Navigation</h5>
         <ul>
 {chr(10).join(f'          <li><a href="{h}">{l}</a></li>' for h, l in NAV)}
+        </ul>
+        <h5 class="f-guides">Guides</h5>
+        <ul>
+{chr(10).join(f'          <li><a href="{h}">{l}</a></li>' for h, l in guides.LIENS_GUIDES)}
         </ul>
       </div>
       <div>
@@ -335,6 +340,7 @@ LOCAL_HTML = '''<section class="h-local" id="ecole-abidjan">
       <div class="sep"></div>
       <p>Abidjan accueille chaque année de nombreux voyageurs d’affaires, touristes et grands événements, et de nouveaux hôtels et restaurants y ouvrent régulièrement. Ces établissements recherchent du personnel formé aux standards internationaux.</p>
       <p>École de l’hôtellerie et de la restauration située à Angré Star 14, dans la commune de Cocody, EchoResta prépare aux métiers les plus demandés : {liens_metiers}. Nos formations sont ouvertes aux stagiaires de toutes les communes d’Abidjan et de l’intérieur du pays.</p>
+      <p>Pour bien choisir, lisez notre guide de l’<a class="link" href="ecole-hoteliere-abidjan.html">école hôtelière à Abidjan</a>, découvrez notre <a class="link" href="ecole-de-cuisine-abidjan.html">école de cuisine</a> et les <a class="link" href="metiers-hotellerie-restauration.html">métiers de l’hôtellerie et de la restauration</a>.</p>
       <a class="link-arrow" href="contact.html">Nous rendre visite à Angré <svg class="ic"><use href="#i-arrow"/></svg></a>
     </div>
     <div>
@@ -734,6 +740,7 @@ for m in METIERS:
 
       <h2 class="h3">Comment se déroule la formation ?</h2>
       <p class="lead-p">{cm['deroulement']}</p>
+{''.join(f'{chr(10)}      <h2 class="h3">{t}</h2>{chr(10)}      <p class="lead-p">{p}</p>' for t, p in cm.get('sections', []))}
 
       <h2 class="h3">{m.get('journee_titre', 'Une journée type')}</h2>
       <ol class="timeline">
@@ -1171,6 +1178,92 @@ page('rendez-vous.html', *seo.PAGES['rendez-vous.html'], rdv, 'rendez-vous.html'
 # =========================================================== Recrutement (espace client, espace candidat)
 exec((S / 'recrutement.py').read_text())
 
+# =========================================================== Guides (réponses aux recherches fréquentes, voir guides.py)
+def bloc_guide(sorte, v):
+    if sorte == 'p':
+        return f'      <p class="lead-p">{v}</p>'
+    if sorte == 'h2':
+        return f'      <h2 class="h3">{v}</h2>'
+    if sorte == 'points':
+        return ('      <ul class="checks two">\n' + '\n'.join(f'        <li><svg class="ic"><use href="#i-check"/></svg>{x}</li>' for x in v)
+                + '\n      </ul>')
+    if sorte in ('liste', 'metiers', 'programme'):
+        if sorte == 'metiers':
+            v = [(f'<a href="{url(m)}">{m["titre"]}</a>', m['resume']) for c in v for m in BY_CAT[c]]
+        elif sorte == 'programme':
+            v = next(m for m in METIERS if m['slug'] == v)['modules']
+        return '      <ol class="modules">\n' + '\n'.join(f'        <li><b>{t}</b><span>{d}</span></li>' for t, d in v) + '\n      </ol>'
+    m = next(m for m in METIERS if m['slug'] == v)
+    if sorte == 'carriere':
+        return ('      <ol class="ladder">\n' + '\n'.join(f'        <li><small>{LADDER_LABELS[i]}</small>{x}</li>' for i, x in enumerate(m['carriere']))
+                + '\n      </ol>')
+    if sorte == 'lieux':
+        return '      <div class="chips">' + ''.join(f'<span>{q}</span>' for q in m['lieux']) + '</div>'
+    raise ValueError(sorte)
+
+
+for g in guides.GUIDES:
+    img, alt = g['image']
+    paysage = (lambda w, h: w / h >= 1.5)(*Image.open(OUT / 'images' / img).size)
+    corps = '\n'.join(bloc_guide(*b) for b in g['blocs']).replace('<p class="lead-p">', '<p class="lead-p lead-first">', 1)
+    titre_encadre, infos = g['encadre']
+    infos = '\n'.join(f'          <div><dt><svg class="ic"><use href="#{i}"/></svg>{t}</dt><dd>{d}</dd></div>' for i, t, d in infos)
+    (b1, l1), (b2, l2) = g['boutons']
+    autres = '\n'.join(f'          <li><a href="{h}">{t}</a></li>' for h, t in guides.LIENS_GUIDES if h != g['fichier'])
+    cta_titre, cta_texte, cta_liens = g['cta']
+    parent = [g['parent']] if g.get('parent') else []
+    crumb = ''.join(f'<a href="{h}">{t}</a><span>/</span>' for h, t in parent) + g['fil']
+    body = page_hero(g['h1'], crumb, g['fond'], g['sous_titre']) + f'''
+<section>
+  <div class="container detail">
+    <div class="detail-main">
+      <img class="detail-img{"" if paysage else " crop"}" src="images/{img}" alt="{alt}" {taille(img)} decoding="async">
+
+      <div class="eyebrow" style="margin-top:40px">Guide pratique</div>
+{corps}
+
+      <h2 class="h3">{g['faq_titre']}</h2>
+      <div class="faq faq-left">
+{chr(10).join(f'        <details><summary>{q}</summary><p>{r}</p></details>' for q, r in g['faq'])}
+      </div>
+    </div>
+
+    <aside class="detail-side">
+      <div class="side-box">
+        <h4>{titre_encadre}</h4>
+        <dl>
+{infos}
+        </dl>
+        <a href="{b1}" class="btn btn-red" style="width:100%;justify-content:center">{l1}</a>
+        <a href="{b2}" class="btn btn-ghost side-rdv">{l2}</a>
+        <a href="{wa_link(g['wa'])}" target="_blank" rel="noopener" class="side-call"><svg class="ic"><use href="#i-chat"/></svg>Poser une question sur WhatsApp</a>
+      </div>
+      <div class="side-box light">
+        <h4>À lire aussi</h4>
+        <ul class="side-links">
+{autres}
+          <li><a href="formations.html">Toutes les formations →</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="container">
+    <h2>{cta_titre}</h2>
+    <p>{cta_texte}</p>
+    <div class="actions">
+      <a href="{cta_liens[0][0]}" class="btn btn-red">{cta_liens[0][1]}</a>
+      <a href="{cta_liens[1][0]}" class="btn btn-ghost">{cta_liens[1][1]}</a>
+    </div>
+  </div>
+</section>
+'''
+    page(g['fichier'], *seo.PAGES[g['fichier']], body, parent[0][0] if parent else '', g['wa'], image=img,
+         schemas=[seo.fil_ariane(('Accueil', ''), *((t, h) for h, t in parent), (g['fil'], g['fichier'])), seo.faq_schema(g['faq'])])
+
+
 # =========================================================== Plan du site (page lisible par les visiteurs)
 def bloc_plan(titre, liens):
     return (f'      <div class="plan-bloc">\n        <h2 class="h3">{titre}</h2>\n        <ul>\n'
@@ -1187,6 +1280,7 @@ plan = page_hero('Plan du site', 'Plan du site', 'images/formations-bandeau.jpg'
 {chr(10).join(bloc_plan('Formations : ' + CATEGORIES[c].lower(), [(url(m), m['titre']) for m in BY_CAT[c]]) for c in BY_CAT)}
 {bloc_plan('Recrutement', [('recrutement.html', 'Espace recrutement'), ('espace_client.html', 'Recherche du personnel'),
                             ('espace_candidat.html', 'Recherche un emploi')])}
+{bloc_plan('Guides', guides.LIENS_GUIDES)}
     </div>
     <p class="plan-xml">Pour les moteurs de recherche : <a class="link" href="sitemap.xml">sitemap.xml</a></p>
   </div>
@@ -1219,6 +1313,8 @@ index = [{'t': 'Accueil', 'u': 'index.html', 'd': 'Présentation de l’école E
          {'t': 'Recrutement', 'u': 'recrutement.html', 'd': 'Espace client et espace candidat'},
          {'t': 'Recherche du personnel', 'u': 'espace_client.html', 'd': 'Fiche de besoin de personnel en hôtellerie-restauration', 'k': 'recruter employeur placement serveur cuisinier réceptionniste gouvernante valet barman'},
          {'t': 'Recherche un emploi', 'u': 'espace_candidat.html', 'd': 'Fiche d’inscription candidat en hôtellerie-restauration', 'k': 'emploi travail candidature cv serveur cuisinier réceptionniste gouvernante valet barman'}]
+for g in guides.GUIDES:
+    index.append({'t': g['fil'], 'u': g['fichier'], 'd': g['sous_titre'], 'k': guides.MOTS_CLES[g['fichier']]})
 for m in METIERS:
     kw = ' '.join([CATEGORIES[m['cat']], *(t for t, _ in m['modules']), *m['carriere'], *m['lieux']])
     index.append({'t': m['titre'], 'u': url(m), 'd': m['resume'], 'k': kw})
@@ -1271,7 +1367,8 @@ print('ok :', len(list(OUT.glob('*.html'))), 'pages')
 # =========================================================== Plan du site (sitemap.xml) et robots.txt
 import datetime  # noqa: E402
 jour = datetime.date.today().isoformat()
-PRIORITE = {'plan-du-site.html': '0.3', 'index.html': '1.0', 'formations.html': '0.9', 'rendez-vous.html': '0.8', 'inscription.html': '0.9', 'recrutement.html': '0.8', 'contact.html': '0.8', 'apropos.html': '0.7'}
+PRIORITE = {'plan-du-site.html': '0.3', 'index.html': '1.0', 'formations.html': '0.9', 'rendez-vous.html': '0.8', 'inscription.html': '0.9', 'recrutement.html': '0.8', 'contact.html': '0.8', 'apropos.html': '0.7',
+            'ecole-hoteliere-abidjan.html': '0.9', 'ecole-de-cuisine-abidjan.html': '0.9'}
 import html as _html, re as _re  # noqa: E402
 
 

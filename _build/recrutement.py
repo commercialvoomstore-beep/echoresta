@@ -383,6 +383,7 @@ suite = f'''
     <div class="sep"></div>
 {etapes('Pour les employeurs', ct.RECRUTEMENT_ETAPES_EMPLOYEURS)}
 {etapes('Pour les candidats', ct.RECRUTEMENT_ETAPES_CANDIDATS)}
+    <p class="muted" style="margin-top:34px">Conseils pour trouver un poste : <a class="link" href="emploi-hotellerie-restauration-abidjan.html">hôtels et restaurants qui recrutent à Abidjan</a>.</p>
   </div>
 </section>
 

@@ -86,6 +86,11 @@ Sur vercel.com : **Add New… → Project → Import Git Repository**, choisir c
 
 - Les textes ajoutés aux pages (description des métiers, déroulement des formations, questions fréquentes, guide de choix,
   débouchés, étapes du recrutement) sont dans `_build/contenu.py`, à modifier pour changer le texte.
+- Les pages « guides », qui répondent aux recherches Google les plus fréquentes (Search Console), sont dans `_build/guides.py` :
+  `ecole-hoteliere-abidjan` (école hôtelière, formation pour adultes), `ecole-de-cuisine-abidjan` (école de cuisine, pâtisserie),
+  `metiers-hotellerie-restauration` (hôtellerie, restauration, tourisme) et `emploi-hotellerie-restauration-abidjan`
+  (hôtels qui recrutent, emploi logé, travail de nuit). Leurs titres et descriptions Google sont dans `PAGES` (`_build/seo.py`).
+  Elles sont reliées depuis le pied de page (« Guides »), l'accueil, le plan du site et la recherche.
 - Règles : uniquement des faits vérifiables (adresse, horaires, niveaux, programme, certification, stage) ; pas de chiffre,
   de salaire, de durée, de partenaire ni de témoignage inventé.
 - Après une modification, relancer `python3 _build/build.py` : la version anglaise signale les textes à traduire

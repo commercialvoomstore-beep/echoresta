@@ -224,6 +224,7 @@
   footer.big{background:var(--navy-dark);color:rgba(255,255,255,.78);padding:80px 0 0;font-size:14.5px}
   footer.big .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:48px;padding-bottom:60px}
   footer.big h5{font-family:var(--serif);color:#fff;font-size:18px;margin-bottom:22px}
+  footer.big h5.f-guides{margin-top:30px}
   footer.big ul{list-style:none;display:grid;gap:10px}
   footer.big a:hover{color:#fff}
   footer.big .f-brand{display:flex;align-items:center;gap:14px;margin-bottom:20px}

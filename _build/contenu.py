@@ -142,6 +142,61 @@ CONTENU_METIERS = {
     },
 }
 
+# ---------------------------------------------------------------- Compléments issus de la Search Console
+# Recherches « gouvernante hôtel », « école de gouvernante », « valet room », « barmaid », « restaurant manager »,
+# « travail de nuit », « restaurant qui cherche serveuse ». « sections » : intertitres et paragraphes ajoutés à la fiche.
+CONTENU_METIERS['gouvernante']['sections'] = [
+    ('Gouvernante d’hôtel : un poste clé du service hébergement',
+     'Dans un hôtel, le service des étages (ou housekeeping) prépare chaque jour les chambres et les parties communes. Il est '
+     'dirigé par la gouvernante générale, qui s’appuie sur des gouvernantes d’étage pour encadrer les valets et femmes de chambre '
+     'ainsi que la lingerie. La gouvernante travaille en lien constant avec la réception, à qui elle signale les chambres prêtes, '
+     'avec la maintenance, pour les réparations, et avec la direction de l’hébergement.'),
+    ('Comment devenir gouvernante d’hôtel à Abidjan ?',
+     'Le chemin le plus courant commence aux étages : après quelques années comme valet ou femme de chambre, on connaît les '
+     'standards et le rythme du service, puis on se forme à l’encadrement. La formation de gouvernante d’EchoResta, de niveau '
+     'intermédiaire, apprend à organiser les étages, à contrôler la qualité, à gérer le linge et les stocks et à diriger une équipe. '
+     'Si vous débutez, commencez par la formation <a class="link" href="formation-valet-femme-chambre.html">valet et femme de chambre</a>.'),
+    ('Gouvernante d’hôtel ou gouvernante de maison ?',
+     'Le mot « gouvernante » désigne aussi la personne qui tient une maison privée. La formation d’EchoResta prépare au métier de '
+     'gouvernante d’hôtel, aux standards des établissements 3 à 5 étoiles. Les compétences acquises (organisation, contrôle de la '
+     'qualité, gestion du linge, encadrement) sont aussi recherchées par les résidences hôtelières, les cliniques privées et les '
+     'résidences de standing.'),
+]
+CONTENU_METIERS['gouvernante']['faq'] += [
+    ('Qu’est-ce qu’une gouvernante d’hôtel ?',
+     'C’est la responsable du service des étages : elle organise le travail des valets et femmes de chambre, contrôle la propreté et '
+     'le confort de chaque chambre avant l’arrivée du client, gère le linge et les produits, et fait le lien avec la réception et la maintenance.'),
+    ('Existe-t-il une école de gouvernante à Abidjan ?',
+     'Oui. EchoResta, école de l’hôtellerie et de la restauration située à Angré Star 14, à Cocody, propose une formation de '
+     'gouvernante d’hôtel : organisation des étages, contrôle qualité, linge et stocks, management d’équipe, plannings et '
+     'coordination. Elle donne lieu à une double certification internationale (Côte d’Ivoire et Australie) et se termine par un '
+     'stage de 6 mois garanti dans les plus grands hôtels.'),
+    ('Le métier de gouvernante est-il ouvert aux hommes ?',
+     'Oui. On parle de gouvernant ou de gouvernante : le poste est ouvert aux femmes comme aux hommes, et la formation aussi.'),
+]
+CONTENU_METIERS['valet-femme-chambre']['faq'].append(
+    ('Qu’appelle-t-on un « valet room » ?',
+     'C’est un autre nom du valet de chambre, fréquent dans les offres d’emploi des hôtels (en anglais, « room attendant ») : il '
+     'prépare et remet en état les chambres, comme la femme de chambre. La formation Valet / Femme de chambre prépare aux deux postes.'))
+CONTENU_METIERS['audit-nuit']['faq'].append(
+    ('Quels sont les métiers de nuit dans un hôtel ?',
+     'L’auditeur de nuit (night auditor), qui tient la réception et clôture la journée, est le principal poste de nuit à la '
+     'réception. Selon l’établissement, d’autres membres du personnel travaillent aussi la nuit, comme le veilleur ou l’agent de '
+     'sécurité. Les horaires et la rémunération dépendent de chaque hôtel.'))
+CONTENU_METIERS['serveur-hotesse']['faq'].append(
+    ('Comment trouver un poste de serveuse à Abidjan ?',
+     'Déposez votre fiche dans l’espace candidat d’EchoResta (rubrique Recrutement), avec votre CV et une photo : notre équipe vous '
+     'met en relation avec des restaurants et des hôtels qui recrutent. La formation Serveur / Hôtesse et son stage de 6 mois '
+     'garanti renforcent votre candidature.'))
+CONTENU_METIERS['bar-mixology']['faq'].append(
+    ('La formation est-elle ouverte aux barmaids ?',
+     'Oui. Le métier de barman ou de barmaid est ouvert aux femmes comme aux hommes, et la formation Bar & mixologie accepte tous '
+     'les niveaux, des débutants aux professionnels qui veulent se perfectionner en mixologie.'))
+CONTENU_METIERS['directeur-restaurant']['faq'].append(
+    ('Restaurant manager et directeur de restaurant : est-ce le même métier ?',
+     'Oui. « Restaurant manager » est le nom anglais souvent utilisé pour le directeur ou le gérant de restaurant. Il dirige '
+     'l’établissement : équipes de salle et de cuisine, carte, achats, rentabilité et développement de la clientèle.'))
+
 # ============================================================== Page Formations : choisir selon son profil
 FORMATIONS_GUIDE_TITRE = 'Quelle formation choisir selon votre profil ?'
 FORMATIONS_GUIDE_INTRO = 'Chaque fiche indique le niveau demandé. Voici les parcours qui correspondent le mieux à votre situation.'

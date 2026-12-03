@@ -107,6 +107,15 @@ PAGES = {
         'Choisissez votre spécialisation en hôtellerie ou restauration : formations, inscription, rendez-vous et recrutement de l’école hôtelière d’Abidjan.'),
     'contact.html': ('Contact école hôtelière Cocody Angré | Abidjan / Côte d’Ivoire',
         'Lancez-vous dès aujourd’hui dans l’hôtellerie : contactez l’école d’Abidjan, Angré Star 14, Cocody. Téléphone et WhatsApp : +225 07 68 84 20 38.'),
+    # Guides (voir guides.py) : recherches « école hôtelière abidjan », « école de cuisine », « hôtellerie », « hôtels qui recrutent »
+    'ecole-hoteliere-abidjan.html': ('École hôtelière Abidjan : hôtellerie et restauration',
+        'École hôtelière à Abidjan, Cocody Angré : 10 formations en hôtellerie et restauration, double certification, stage de 6 mois garanti. Inscrivez-vous !'),
+    'ecole-de-cuisine-abidjan.html': ('École de cuisine à Abidjan, Cocody | Côte d’Ivoire',
+        'École de cuisine à Abidjan (Cocody Angré) : cuisine ivoirienne et internationale, pâtisserie, HACCP, stage de 6 mois garanti. Inscrivez-vous en ligne !'),
+    'metiers-hotellerie-restauration.html': ('Hôtellerie et restauration : métiers et formations | Abidjan',
+        'Hôtellerie, restauration, tourisme : les métiers (réception, étages, cuisine, salle, bar, direction) et les formations à Abidjan. Faites le test en ligne !'),
+    'emploi-hotellerie-restauration-abidjan.html': ('Hôtels et restaurants qui recrutent à Abidjan | Emploi',
+        'Travail en hôtel ou restaurant à Abidjan : serveuse, cuisinier, femme de chambre, réceptionniste, barman. Déposez votre fiche et votre CV en ligne !'),
 }
 
 # ---------------------------------------------------------------- Pages métier
@@ -125,11 +134,12 @@ METIERS_SEO = {
     'gouvernante': {
         'h1': 'Formation gouvernante d’hôtel à Abidjan',
         'title': 'Formation gouvernante d’hôtel | Abidjan / Côte d’Ivoire',
-        'desc': 'Acquérez les compétences clés en gestion des étages : formation gouvernante d’hôtel à Abidjan, contrôle des chambres, linge, planning.',
+        'desc': 'École de gouvernante d’hôtel à Abidjan (Cocody) : gestion des étages, contrôle des chambres, linge, équipe. Stage de 6 mois garanti. Inscrivez-vous !',
         'pourquoi': 'Dans un hôtel, la gouvernante est garante de la propreté et du confort de chaque chambre : c’est un '
-                    'poste clé, recherché par les hôtels et résidences d’Abidjan. Cette formation de gouvernante d’hôtel '
-                    's’adresse aux femmes et valets de chambre expérimentés qui veulent encadrer une équipe et prendre des '
-                    'responsabilités au service hébergement.',
+                    'poste clé, recherché par les hôtels, les résidences hôtelières et les cliniques privées d’Abidjan. '
+                    'Cette formation de gouvernante d’hôtel, enseignée dans notre <a class="link" href="ecole-hoteliere-abidjan.html">école '
+                    'hôtelière à Abidjan</a>, s’adresse aux femmes et valets de chambre expérimentés qui veulent encadrer une '
+                    'équipe et prendre des responsabilités au service hébergement.',
     },
     'audit-nuit': {
         'h1': 'Formation réceptionniste et audit de nuit à Abidjan',
@@ -169,9 +179,9 @@ METIERS_SEO = {
     },
     'cuisinier': {
         'h1': 'Formation cuisinier à Abidjan',
-        'title': 'Formation cuisinier, école de cuisine | Abidjan / Côte d’Ivoire',
+        'title': 'Formation cuisinier à Abidjan | Cuisine et pâtisserie',
         'desc': 'Apprenez l’art et la pratique de la cuisine ivoirienne et internationale : formation cuisinier à Abidjan, pâtisserie, techniques de base, hygiène HACCP.',
-        'pourquoi': 'Vous cherchez une école de cuisine à Abidjan ? Notre formation de cuisinier associe les techniques de '
+        'pourquoi': 'Vous cherchez une <a class="link" href="ecole-de-cuisine-abidjan.html">école de cuisine à Abidjan</a> ? Notre formation de cuisinier associe les techniques de '
                     'la cuisine professionnelle, la cuisine ivoirienne et africaine, la cuisine internationale et la '
                     'pâtisserie. Vous apprenez en cuisine, encadré par des chefs, avec les règles d’hygiène HACCP '
                     'exigées par les restaurants, les hôtels et les traiteurs.',
