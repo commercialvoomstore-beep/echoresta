@@ -57,3 +57,8 @@ jobs:
           print(f'{len(locs) - len(restants)} / {len(locs)} pages en ligne et à jour')
           raise SystemExit(1 if restants else 0)
           EOF
+      - name: Le sitemap.xml en ligne est celui du dépôt
+        run: |
+          curl -fsS -A echoresta-verification https://www.echoresta.ci/sitemap.xml -o en-ligne.xml
+          cmp sitemap.xml en-ligne.xml && echo "sitemap.xml en ligne identique au dépôt : $(grep -c '<loc>' sitemap.xml) adresses"
+          curl -fsS -A echoresta-verification https://www.echoresta.ci/robots.txt | grep 'Sitemap: https://www.echoresta.ci/sitemap.xml'
