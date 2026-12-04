@@ -23,6 +23,13 @@ Blocs du texte principal (rendus par build.py) :
   ('programme', slug)         le programme (modules) d'une formation
   ('carriere', slug)          l'évolution de carrière d'une formation
   ('lieux', slug)             les lieux de travail d'une formation
+  ('savoir', slug)            « ce que vous saurez faire » d'une formation (liste à coches)
+  ('journee', slug)           la journée type d'une formation
+  ('qualites', slug)          les qualités qui comptent pour une formation
+  ('h3', texte)               sous-titre (par exemple avant une évolution de carrière)
+  ('debouches', None)         les lieux de travail (page d'accueil : « Où travailler après la formation ? »)
+  ('profils', None)           le guide « Quelle formation choisir selon votre profil ? » (page Formations)
+Le sommaire en haut de chaque guide est construit à partir des intertitres ('h2').
 """
 
 TEL = '+225 07 68 84 20 38'
@@ -67,6 +74,13 @@ GUIDES = [
             ('p', 'Vous hésitez entre plusieurs métiers ? <a class="link" href="index.html#quiz">Faites le test d’orientation</a> en trois '
                   'questions, ou découvrez les <a class="link" href="metiers-hotellerie-restauration.html">métiers de l’hôtellerie et de la '
                   'restauration</a>. Pour la cuisine, consultez la page de notre <a class="link" href="ecole-de-cuisine-abidjan.html">école de cuisine</a>.'),
+            ('h2', 'Après l’école hôtelière : où travailler ?'),
+            ('p', 'Les métiers enseignés à l’école s’exercent dans des établissements très variés, à Abidjan comme dans toute la Côte d’Ivoire.'),
+            ('debouches', None),
+            ('p', 'Vos débuts se font pendant le stage de 6 mois garanti dans les plus grands hôtels. Ensuite, l’<a class="link" '
+                  'href="recrutement.html">espace recrutement</a> de l’école met en relation les candidats et les établissements qui '
+                  'recrutent. Postes recherchés et conseils pour postuler : <a class="link" '
+                  'href="emploi-hotellerie-restauration-abidjan.html">emploi en hôtellerie-restauration à Abidjan</a>.'),
             ('h2', 'Une formation qualifiante en hôtellerie, aussi pour les adultes'),
             ('p', 'Vous cherchez une formation qualifiante en hôtellerie à Abidjan ? Chaque parcours d’EchoResta prépare à un métier précis '
                   'et donne les compétences attendues dès la prise de poste. L’école ne s’adresse pas seulement aux jeunes : elle accueille '
@@ -87,6 +101,10 @@ GUIDES = [
                 ('Passez l’entretien', 'Un entretien de motivation permet de vérifier que la formation correspond à votre projet.'),
                 ('Complétez votre dossier', '2 photos d’identité récentes, 1 copie de la pièce d’identité et 1 CV.'),
             ]),
+            ('h2', 'Vous habitez hors d’Abidjan ?'),
+            ('p', 'Bouaké, Yamoussoukro, San-Pédro, Daloa, Korhogo… Les formations sont ouvertes aux candidats de tout le pays et des '
+                  'pays d’Afrique de l’Ouest. Remplissez la fiche d’inscription en ligne depuis chez vous : notre équipe vous rappelle '
+                  f'pour l’entretien d’inscription. Pour toute question sur votre situation, appelez-nous ou écrivez-nous sur WhatsApp au {TEL}.'),
             ('h2', 'Où se trouve l’école hôtelière ?'),
             ('p', 'L’école est à Angré Star 14, dans la commune de Cocody, à Abidjan (code de localisation Google : 92JH+FW). Elle vous '
                   'accueille du lundi au vendredi, de 8h à 17h, et reçoit des stagiaires de toutes les communes : Cocody, Yopougon, Abobo, '
@@ -117,6 +135,13 @@ GUIDES = [
             ('EchoResta est-elle un lycée hôtelier ?',
              'Non. EchoResta est une école de formation professionnelle aux métiers de l’hôtellerie et de la restauration, située à '
              'Cocody (Angré Star 14). Chaque parcours prépare à un métier précis et associe cours, ateliers pratiques et immersion en entreprise.'),
+            ('École hôtelière ou formation sur le tas : quelle différence ?',
+             'Sur le tas, on apprend les habitudes d’un seul établissement, souvent sans explication. À l’école, on apprend les standards '
+             'du métier et les raisons de chaque geste, avec des formateurs qui corrigent en direct, puis on les applique pendant le '
+             'stage. La double certification internationale (Côte d’Ivoire et Australie) atteste ensuite de votre niveau auprès des employeurs.'),
+            ('Peut-on combiner plusieurs formations ?',
+             'Oui. L’anglais, par exemple, est un bon complément d’une formation métier (réception, service, bar) pour être à l’aise '
+             'avec une clientèle étrangère. Pour organiser un parcours associant plusieurs formations, contactez-nous : un conseiller vous renseigne.'),
         ],
         'encadre': ('L’école en bref', [
             ('i-pin', 'Adresse', 'Angré Star 14, Cocody'),
@@ -145,6 +170,8 @@ GUIDES = [
                   'traiteur. La formation est de niveau débutant : aucun diplôme ni expérience n’est exigé pour commencer.'),
             ('h2', 'Ce que vous apprenez à l’école de cuisine'),
             ('programme', 'cuisinier'),
+            ('h2', 'Ce que vous saurez faire à la fin de la formation'),
+            ('savoir', 'cuisinier'),
             ('h2', 'Cuisine ivoirienne, cuisine internationale et pâtisserie'),
             ('p', 'Le programme associe les deux cuisines que demandent les établissements d’Abidjan : la cuisine ivoirienne et africaine '
                   '(garba, kedjenou, sauce graine, attiéké revisités) et la cuisine internationale, avec les classiques français, '
@@ -157,6 +184,14 @@ GUIDES = [
                   'vraie cuisine professionnelle.'),
             ('p', 'Les règles d’hygiène et de sécurité alimentaire (méthode HACCP, chaîne du froid, plan de nettoyage) sont enseignées dès '
                   'le premier module : elles sont exigées par tous les restaurants, hôtels et traiteurs.'),
+            ('h2', 'Une journée type en cuisine'),
+            ('p', 'Voici le rythme d’un cuisinier dans un restaurant. Vous le découvrez en conditions réelles pendant le stage de 6 mois '
+                  'garanti dans les plus grands hôtels.'),
+            ('journee', 'cuisinier'),
+            ('h2', 'Les qualités d’un bon cuisinier'),
+            ('qualites', 'cuisinier'),
+            ('p', 'Pas besoin de toutes les avoir au départ : l’organisation, la rapidité et la résistance au stress se travaillent en '
+                  'cuisine, séance après séance.'),
             ('h2', 'Une école de cuisine ouverte à toute la Côte d’Ivoire'),
             ('p', 'La formation s’adresse aux débutants passionnés de cuisine, aux personnes qui veulent se reconvertir et aux porteurs de '
                   'projet qui préparent l’ouverture d’un restaurant, d’un maquis ou d’une activité de traiteur. Elle est ouverte aux '
@@ -187,6 +222,9 @@ GUIDES = [
              'qui vous ouvre les portes des établissements. À EchoResta, la formation de cuisinier se termine par une double '
              'certification internationale (Côte d’Ivoire et Australie) et un stage de 6 mois garanti dans les plus grands hôtels. '
              'Vous pouvez visiter l’école sur rendez-vous.'),
+            ('Faut-il savoir cuisiner avant d’entrer à l’école de cuisine ?',
+             'Non. La formation est de niveau débutant et commence par l’hygiène et les techniques de base : taillage des légumes, '
+             'fonds, sauces et cuissons. La passion du goût et l’envie d’apprendre comptent plus que l’expérience.'),
             ('Quel est le prix de l’école de cuisine ?',
              f'Le tarif de la formation de cuisinier vous est communiqué par un conseiller, par téléphone ou sur WhatsApp au {TEL}, '
              'ou lors de l’entretien d’inscription. Un échéancier peut être mis en place pour payer en plusieurs fois.'),
@@ -240,11 +278,24 @@ GUIDES = [
                   'équipes y travaillent main dans la main : la cuisine, organisée en brigade autour du chef, et la salle, où l’on '
                   'accueille, conseille et sert les clients, sous la responsabilité du maître d’hôtel et du directeur de restaurant.'),
             ('metiers', ['restauration']),
+            ('h2', 'Des métiers où l’on évolue'),
+            ('p', 'Dans l’hôtellerie-restauration, on peut débuter sans diplôme et progresser avec l’expérience et la formation. Voici '
+                  'quatre parcours types, du premier poste aux fonctions d’encadrement.'),
+            ('h3', 'Aux étages'),
+            ('carriere', 'valet-femme-chambre'),
+            ('h3', 'À la réception'),
+            ('carriere', 'audit-nuit'),
+            ('h3', 'En salle'),
+            ('carriere', 'serveur-hotesse'),
+            ('h3', 'En cuisine'),
+            ('carriere', 'cuisinier'),
             ('h2', 'Tourisme, hôtellerie et restauration'),
             ('p', 'Hôtels et restaurants sont au cœur du tourisme. À Abidjan, ils accueillent des voyageurs d’affaires, des touristes et '
                   'les participants de grands événements, souvent venus de l’étranger. Savoir les recevoir dans leur langue est un atout : '
                   'la formation <a class="link" href="formation-anglais-tourisme-hotellerie.html">anglais tourisme et hôtellerie</a> '
                   'prépare aux situations de l’accueil, de la réception et du restaurant.'),
+            ('p', 'Les métiers de l’accueil s’exercent aussi hors de l’hôtel :'),
+            ('lieux', 'anglais-tourisme-hotellerie'),
             ('h2', 'Pourquoi choisir l’hôtellerie-restauration ?'),
             ('points', [
                 'Des métiers accessibles sans diplôme pour débuter',
@@ -254,6 +305,8 @@ GUIDES = [
                 'Des métiers concrets, qui s’apprennent en pratiquant',
                 'La possibilité d’ouvrir un jour son propre établissement',
             ]),
+            ('h2', 'Quel métier selon votre profil ?'),
+            ('profils', None),
             ('h2', 'Se former à l’hôtellerie et à la restauration à Abidjan'),
             ('p', 'EchoResta, <a class="link" href="ecole-hoteliere-abidjan.html">école hôtelière à Abidjan</a>, forme à dix métiers du '
                   'secteur à Angré Star 14, Cocody. Chaque parcours associe cours, ateliers pratiques et immersion en entreprise, et se '
@@ -280,6 +333,10 @@ GUIDES = [
             ('Faut-il parler anglais pour travailler dans l’hôtellerie ?',
              'Ce n’est pas obligatoire pour débuter, mais c’est un vrai atout dans les hôtels et restaurants qui reçoivent une clientèle '
              'internationale, surtout à la réception. La formation Anglais tourisme & hôtellerie est ouverte à tous les niveaux.'),
+            ('Que signifient front office et housekeeping ?',
+             'Ce sont les noms anglais de deux services de l’hôtel. Le front office est la réception : accueil, réservations, '
+             'facturation. Le housekeeping est le service des étages : préparation des chambres et gestion du linge, sous la '
+             'direction de la gouvernante.'),
         ],
         'encadre': ('Se former à EchoResta', [
             ('i-cap', 'Formations', '10 métiers, 2 pôles'),
@@ -332,6 +389,24 @@ GUIDES = [
                 ('Déposez votre fiche', 'Remplissez la <a class="link" href="espace_candidat.html">fiche candidat</a> et joignez votre CV, une photo récente et vos diplômes ou attestations.'),
                 ('Préparez l’entretien', 'Ponctualité, présentation soignée et sens du service : les recruteurs y sont très attentifs.'),
             ]),
+            ('h2', 'Un CV qui donne envie de vous recevoir'),
+            ('points', [
+                'Coordonnées à jour : téléphone et WhatsApp',
+                'Une photo récente, de face, en tenue correcte',
+                'Vos emplois précédents : employeur, poste et dates',
+                'Vos formations et certifications',
+                'Les langues parlées et votre niveau d’anglais',
+                'Votre disponibilité',
+            ]),
+            ('h2', 'Les qualités recherchées par les recruteurs'),
+            ('liste', [
+                ('Ponctualité', 'Un service commence à l’heure : un retard désorganise toute l’équipe.'),
+                ('Présentation soignée', 'Tenue propre, coiffure nette, sourire : vous êtes la première image de l’établissement.'),
+                ('Sens du service', 'Écouter le client, anticiper ses besoins et rester aimable, même dans le rush.'),
+                ('Esprit d’équipe', 'Salle, cuisine, étages, réception : dans un hôtel ou un restaurant, tout se fait en équipe.'),
+                ('Rigueur et hygiène', 'Respect des standards, des règles d’hygiène et des procédures de l’établissement.'),
+                ('Discrétion', 'Indispensable aux étages, à la réception et auprès d’une clientèle de marque.'),
+            ]),
             ('h2', 'Travailler de nuit dans un hôtel ou un bar'),
             ('p', 'Un hôtel fonctionne jour et nuit : la réception de nuit et l’audit de nuit (night auditor) recherchent des profils '
                   'rigoureux, calmes et à l’aise avec les chiffres. Les bars, lounges et restaurants qui ouvrent le soir recrutent des '
@@ -342,6 +417,14 @@ GUIDES = [
                   'la fiche candidat, vous précisez si vous cherchez un emploi logé, à plein temps ou à temps partiel, le type de contrat '
                   'souhaité (CDI, CDD ou extra) et votre disponibilité. Notre équipe peut ainsi vous mettre en relation avec des '
                   'établissements qui correspondent à vos attentes.'),
+            ('h2', 'CDI, CDD, extra : les types de contrat'),
+            ('liste', [
+                ('CDI', 'Contrat à durée indéterminée : un poste stable, sans date de fin.'),
+                ('CDD', 'Contrat à durée déterminée : pour une période fixée à l’avance, par exemple un remplacement ou un renfort.'),
+                ('Extra', 'Une mission ponctuelle, souvent pour un événement, un banquet ou un renfort de week-end.'),
+                ('Stage', 'Une période en entreprise pendant ou après une formation, comme le stage de 6 mois garanti des formations EchoResta.'),
+            ]),
+            ('p', 'Dans la fiche candidat, cochez le ou les contrats qui vous intéressent : CDI, CDD ou extra.'),
             ('h2', 'Se former pour décrocher un emploi plus facilement'),
             ('p', 'Les établissements recherchent du personnel formé aux standards du métier. Les formations d’EchoResta associent cours, '
                   'ateliers pratiques et immersion en entreprise, et se terminent par une double certification internationale (Côte '
@@ -372,6 +455,9 @@ GUIDES = [
             ('Les hôtels recrutent-ils pour travailler de nuit ?',
              'Oui. Les hôtels ont besoin de personnel à la réception et à l’audit de nuit, et les bars et lounges recrutent pour le service '
              'du soir. La formation réceptionniste et audit de nuit prépare à la tenue de la réception de nuit et à la clôture de la journée.'),
+            ('Faut-il une photo pour postuler ?',
+             'Oui. La fiche candidat demande une photo récente, de face, en tenue correcte : dans l’hôtellerie-restauration, la '
+             'présentation fait partie du métier. Joignez aussi votre CV et, si vous en avez, vos diplômes et attestations de travail.'),
         ],
         'encadre': ('Trouver un emploi', [
             ('i-case', 'Postes', 'Salle, cuisine, bar, réception, étages'),

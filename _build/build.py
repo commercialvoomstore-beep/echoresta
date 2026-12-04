@@ -1179,11 +1179,25 @@ page('rendez-vous.html', *seo.PAGES['rendez-vous.html'], rdv, 'rendez-vous.html'
 exec((S / 'recrutement.py').read_text())
 
 # =========================================================== Guides (réponses aux recherches fréquentes, voir guides.py)
+def ancre(texte):
+    """Identifiant d'intertitre pour le sommaire : « Où travailler ? » → « ou-travailler »."""
+    import unicodedata
+    t = unicodedata.normalize('NFKD', _re_url.sub(r'<[^>]+>', '', texte)).encode('ascii', 'ignore').decode().lower()
+    return _re_url.sub(r'[^a-z0-9]+', '-', t.replace('’', ' ')).strip('-')
+
+
 def bloc_guide(sorte, v):
     if sorte == 'p':
         return f'      <p class="lead-p">{v}</p>'
     if sorte == 'h2':
-        return f'      <h2 class="h3">{v}</h2>'
+        return f'      <h2 class="h3" id="{ancre(v)}">{v}</h2>'
+    if sorte == 'h3':
+        return f'      <h3 class="guide-h3">{v}</h3>'
+    if sorte == 'debouches':
+        sorte, v = 'liste', [(t, d) for _, t, d in ct.ACCUEIL_DEBOUCHES]
+    if sorte == 'profils':
+        liens = {m['slug']: url(m) for m in METIERS}
+        sorte, v = 'liste', [(t, d.format(**liens)) for _, t, d in ct.FORMATIONS_GUIDE]
     if sorte == 'points':
         return ('      <ul class="checks two">\n' + '\n'.join(f'        <li><svg class="ic"><use href="#i-check"/></svg>{x}</li>' for x in v)
                 + '\n      </ul>')
@@ -1194,6 +1208,14 @@ def bloc_guide(sorte, v):
             v = next(m for m in METIERS if m['slug'] == v)['modules']
         return '      <ol class="modules">\n' + '\n'.join(f'        <li><b>{t}</b><span>{d}</span></li>' for t, d in v) + '\n      </ol>'
     m = next(m for m in METIERS if m['slug'] == v)
+    if sorte == 'savoir':
+        return ('      <ul class="checks two">\n' + '\n'.join(f'        <li><svg class="ic"><use href="#i-check"/></svg>{x}</li>' for x in m['savoir'])
+                + '\n      </ul>')
+    if sorte == 'journee':
+        return ('      <ol class="timeline">\n' + '\n'.join(f'        <li><time>{h}</time><span>{t}</span></li>' for h, t in m['journee'])
+                + '\n      </ol>')
+    if sorte == 'qualites':
+        return '      <div class="chips">' + ''.join(f'<span>{q}</span>' for q in m['qualites']) + '</div>'
     if sorte == 'carriere':
         return ('      <ol class="ladder">\n' + '\n'.join(f'        <li><small>{LADDER_LABELS[i]}</small>{x}</li>' for i, x in enumerate(m['carriere']))
                 + '\n      </ol>')
@@ -1206,6 +1228,12 @@ for g in guides.GUIDES:
     img, alt = g['image']
     paysage = (lambda w, h: w / h >= 1.5)(*Image.open(OUT / 'images' / img).size)
     corps = '\n'.join(bloc_guide(*b) for b in g['blocs']).replace('<p class="lead-p">', '<p class="lead-p lead-first">', 1)
+    # Sommaire : après le premier paragraphe, liens vers chaque intertitre et vers les questions fréquentes
+    titres = [v for sorte, v in g['blocs'] if sorte == 'h2'] + [g['faq_titre']]
+    sommaire = ('\n      <nav class="sommaire" aria-label="Sommaire">\n        <p class="sommaire-titre">Sommaire</p>\n        <ol>\n'
+                + '\n'.join(f'          <li><a href="#{ancre(t)}">{t}</a></li>' for t in titres) + '\n        </ol>\n      </nav>')
+    fin_intro = corps.index('</p>') + len('</p>')
+    corps = corps[:fin_intro] + sommaire + corps[fin_intro:]
     titre_encadre, infos = g['encadre']
     infos = '\n'.join(f'          <div><dt><svg class="ic"><use href="#{i}"/></svg>{t}</dt><dd>{d}</dd></div>' for i, t, d in infos)
     (b1, l1), (b2, l2) = g['boutons']
@@ -1222,7 +1250,7 @@ for g in guides.GUIDES:
       <div class="eyebrow" style="margin-top:40px">Guide pratique</div>
 {corps}
 
-      <h2 class="h3">{g['faq_titre']}</h2>
+      <h2 class="h3" id="{ancre(g['faq_titre'])}">{g['faq_titre']}</h2>
       <div class="faq faq-left">
 {chr(10).join(f'        <details><summary>{q}</summary><p>{r}</p></details>' for q, r in g['faq'])}
       </div>

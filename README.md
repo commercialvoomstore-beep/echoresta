@@ -91,6 +91,7 @@ Sur vercel.com : **Add New… → Project → Import Git Repository**, choisir c
   `metiers-hotellerie-restauration` (hôtellerie, restauration, tourisme) et `emploi-hotellerie-restauration-abidjan`
   (hôtels qui recrutent, emploi logé, travail de nuit). Leurs titres et descriptions Google sont dans `PAGES` (`_build/seo.py`).
   Elles sont reliées depuis le pied de page (« Guides »), l'accueil, le plan du site et la recherche.
+  Le sommaire cliquable en haut de chaque guide est créé automatiquement à partir des titres (`h2`) des sections.
 - Règles : uniquement des faits vérifiables (adresse, horaires, niveaux, programme, certification, stage) ; pas de chiffre,
   de salaire, de durée, de partenaire ni de témoignage inventé.
 - Après une modification, relancer `python3 _build/build.py` : la version anglaise signale les textes à traduire

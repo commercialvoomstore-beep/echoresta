@@ -805,3 +805,14 @@
   @media (max-width:900px){.form-ok,[data-merci]{scroll-margin-top:150px}}
   .recap-ref b{white-space:nowrap}
   @media (max-width:600px){.form-ok{padding:34px 16px}.form-ok h3{font-size:22px}}
+  /* Guides : sommaire et sous-titres */
+  .sommaire{background:#f6f7fb;border-left:3px solid var(--red);padding:22px 26px;margin-top:30px}
+  .sommaire-titre{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--navy);margin-bottom:8px}
+  .sommaire ol{margin:0;padding-left:20px;columns:2;column-gap:36px}
+  .sommaire li{margin:0;padding:3px 0;break-inside:avoid;font-size:14.5px;line-height:1.45}
+  .sommaire a{color:var(--navy)}
+  .sommaire a:hover{color:var(--red)}
+  .detail-main h2[id]{scroll-margin-top:190px}
+  @media (max-width:900px){.detail-main h2[id]{scroll-margin-top:150px}}
+  .guide-h3{font-family:var(--serif);font-size:18px;color:var(--navy);margin:30px 0 0}
+  @media (max-width:700px){.sommaire ol{columns:1}.sommaire{padding:18px 20px}}
