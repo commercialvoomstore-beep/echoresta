@@ -1,8 +1,8 @@
 // Tailwind CSS des pages de l'espace recrutement (espace client, espace candidat, page de choix).
-// Régénérer assets/recrutement.css après une modification de _build/recrutement.py :
-//   npx tailwindcss@3.4.17 -c _build/tailwind.config.js -i _build/tailwind.css -o assets/recrutement.css --minify
+// Régénérer public/assets/recrutement.css après une modification de _build/recrutement.py :
+//   npx tailwindcss@3.4.17 -c _build/tailwind.config.js -i _build/tailwind.css -o public/assets/recrutement.css --minify
 module.exports = {
-  content: ['./espace_client.html', './espace_candidat.html', './recrutement.html', './assets/main.js'],
+  content: ['./contenu/espace_client.html', './contenu/espace_candidat.html', './contenu/recrutement.html', './public/assets/main.js'],
   prefix: 'tw-',                       // aucune collision avec les classes du site
   corePlugins: { preflight: false },   // pas de remise à zéro des styles du site
   theme: { extend: {

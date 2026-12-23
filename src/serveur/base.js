@@ -1,8 +1,8 @@
-// Base de données Neon Postgres, partagée par api/envoyer.js (demandes) et api/fichier.js (documents joints).
+// Base de données Neon Postgres, partagée par /api/envoyer (demandes) et /api/fichier (documents joints).
 // Les tables sont créées et mises à jour automatiquement au premier appel : rien à préparer à la main dans Neon.
 //   demandes : une ligne par formulaire envoyé (réponses complètes dans « champs », colonnes lisibles pour les recherches)
 //   fichiers : les documents envoyés avec une candidature (CV, photo, diplômes), avec leur lien de téléchargement
-// Fichier préfixé par « _ » : Vercel ne le publie pas comme une adresse.
+// Code du serveur uniquement (jamais envoyé au navigateur).
 
 const { neon } = require('@neondatabase/serverless');
 

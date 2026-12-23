@@ -1,13 +1,14 @@
 # Vérifie que le site en ligne (www.echoresta.ci) sert bien la dernière version des pages, après chaque mise en ligne.
-# Pour chaque adresse du sitemap.xml du dépôt : la page répond (200) et son titre est celui de la version du dépôt.
-# Attend la fin du déploiement Vercel (jusqu'à 10 minutes). N'envoie aucun formulaire.
+# Pour chaque adresse de public/sitemap.xml : la page répond (200) et son titre est celui de la page du dépôt (contenu/).
+# Attend la fin du déploiement (Coolify reconstruit l'image après chaque envoi sur la branche suivie ; jusqu'à 10 minutes).
+# N'envoie aucun formulaire.
 # Se lance tout seul quand des pages changent sur main, ou à la main : GitHub → Actions → « Vérification des pages en ligne ».
 name: Vérification des pages en ligne
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['**.html', 'sitemap.xml', '.github/workflows/verifier-pages.yml']
+    paths: ['contenu/**', 'public/sitemap.xml', 'src/**', '.github/workflows/verifier-pages.yml']
 permissions:
   contents: read
 jobs:
@@ -20,16 +21,16 @@ jobs:
           python3 - <<'EOF'
           import pathlib, re, time, urllib.request, urllib.error
           SITE = 'https://www.echoresta.ci/'
-          locs = re.findall(r'<loc>(https://www\.echoresta\.ci/[^<]*)</loc>', pathlib.Path('sitemap.xml').read_text())
+          locs = re.findall(r'<loc>(https://www\.echoresta\.ci/[^<]*)</loc>', pathlib.Path('public/sitemap.xml').read_text())
 
           def titre(code):
-              m = re.search(r'<title>(.*?)</title>', code, re.S)
+              m = re.search(r'<title[^>]*>(.*?)</title>', code, re.S)  # Next.js ajoute data-next-head à la balise
               return m.group(1).strip() if m else ''
 
           def attendu(u):
               chemin = u[len(SITE):]
               fichier = (chemin + 'index' if chemin.endswith('/') or not chemin else chemin) + '.html'
-              return titre(pathlib.Path(fichier).read_text())
+              return titre(pathlib.Path('contenu', fichier).read_text())
 
           def en_ligne(u):
               req = urllib.request.Request(u, headers={'User-Agent': 'echoresta-verification'})
@@ -57,8 +58,8 @@ jobs:
           print(f'{len(locs) - len(restants)} / {len(locs)} pages en ligne et à jour')
           raise SystemExit(1 if restants else 0)
           EOF
-      - name: Le sitemap.xml en ligne est celui du dépôt
+      - name: Le sitemap.xml en ligne est celui du dépôt (public/sitemap.xml)
         run: |
           curl -fsS -A echoresta-verification https://www.echoresta.ci/sitemap.xml -o en-ligne.xml
-          cmp sitemap.xml en-ligne.xml && echo "sitemap.xml en ligne identique au dépôt : $(grep -c '<loc>' sitemap.xml) adresses"
+          cmp public/sitemap.xml en-ligne.xml && echo "sitemap.xml en ligne identique au dépôt : $(grep -c '<loc>' public/sitemap.xml) adresses"
           curl -fsS -A echoresta-verification https://www.echoresta.ci/robots.txt | grep 'Sitemap: https://www.echoresta.ci/sitemap.xml'
