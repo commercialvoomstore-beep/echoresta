@@ -9,6 +9,8 @@ from urllib.parse import quote
 
 S = pathlib.Path(__file__).resolve().parent
 OUT = S.parent
+CONTENU = OUT / 'contenu'  # pages HTML, affichées par Next.js (src/pages)
+PUBLIC = OUT / 'public'    # fichiers servis tels quels : images, styles, scripts, sitemap.xml, robots.txt
 sys.path.insert(0, str(S))
 from metiers import CATEGORIES, METIERS, QUIZ  # noqa: E402
 import seo  # noqa: E402
@@ -34,7 +36,7 @@ PAGES_PUBLIEES = []  # (fichier, robots) : sert au plan du site (sitemap.xml)
 
 def taille(img):
     """Largeur et hauteur d'une image du dossier images/, pour réserver sa place à l'affichage."""
-    w, h = Image.open(OUT / 'images' / img).size
+    w, h = Image.open(PUBLIC / 'images' / img).size
     return f'width="{w}" height="{h}"'
 
 icons = (S / 'icons.html').read_text().replace('</svg>', '''  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
@@ -252,7 +254,7 @@ def page(file, title, desc, body, active, wa_text='Bonjour, je souhaite contacte
 </body>
 </html>
 '''
-    (OUT / file).write_text(html)
+    (CONTENU / file).write_text(html)
 
 
 def cartes(items, classe=''):
@@ -695,10 +697,10 @@ def faq_metier(m):
 
 
 LADDER_LABELS = ['Après la formation', 'Avec l’expérience', 'Ensuite', 'À terme']
-for old in OUT.glob('formation-*.html'):
+for old in CONTENU.glob('formation-*.html'):
     old.unlink()
 for m in METIERS:
-    paysage = m['photo'] and (lambda w, h: w / h >= 1.5)(*Image.open(OUT / 'images' / m['photo']).size)
+    paysage = m['photo'] and (lambda w, h: w / h >= 1.5)(*Image.open(PUBLIC / 'images' / m['photo']).size)
     visual = (f'<img class="detail-img{"" if paysage else " crop"}" src="images/{m["photo"]}" alt="Formation {m["titre"].lower()} à Abidjan" {taille(m["photo"])} decoding="async">' if m['photo']
               else f'<div class="icon-panel" role="img" aria-label="{m["titre"]}"><svg class="ic"><use href="#{m["icon"]}"/></svg></div>')
     savoir = '\n'.join(f'        <li><svg class="ic"><use href="#i-check"/></svg>{s}</li>' for s in m['savoir'])
@@ -1226,7 +1228,7 @@ def bloc_guide(sorte, v):
 
 for g in guides.GUIDES:
     img, alt = g['image']
-    paysage = (lambda w, h: w / h >= 1.5)(*Image.open(OUT / 'images' / img).size)
+    paysage = (lambda w, h: w / h >= 1.5)(*Image.open(PUBLIC / 'images' / img).size)
     corps = '\n'.join(bloc_guide(*b) for b in g['blocs']).replace('<p class="lead-p">', '<p class="lead-p lead-first">', 1)
     # Sommaire : après le premier paragraphe, liens vers chaque intertitre et vers les questions fréquentes
     titres = [v for sorte, v in g['blocs'] if sorte == 'h2'] + [g['faq_titre']]
@@ -1351,13 +1353,13 @@ data = {
     'METIERS': [{'slug': m['slug'], 'titre': m['titre'], 'icon': m['icon'], 'accroche': m['accroche']} for m in METIERS],
     'QUIZ': [{'q': q['q'], 'r': [[label, pts] for label, pts in q['r']]} for q in QUIZ],
 }
-(OUT / 'assets' / 'data.js').write_text(''.join(f'window.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in data.items()))
+(PUBLIC / 'assets' / 'data.js').write_text(''.join(f'window.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in data.items()))
 
 
 def verifier_libelles(f):
     """Deux champs d'un même formulaire ne doivent pas avoir le même libellé : l'un écraserait l'autre dans l'e-mail et la base."""
     from bs4 import BeautifulSoup as _BS
-    for form in _BS((OUT / f).read_text(), 'html.parser').find_all('form'):
+    for form in _BS((CONTENU / f).read_text(), 'html.parser').find_all('form'):
         vus = {}
         for el in form.find_all(attrs={'data-label': True}):
             if el.name == 'input' and el.get('type') in ('checkbox', 'radio'):
@@ -1374,7 +1376,7 @@ exec((S / 'traduction.py').read_text())  # version anglaise (dossier en/)
 
 # =========================================================== Adresses sans « .html »
 # Les liens et les adresses déclarées à Google n'ont pas d'extension (« /formations » et non « /formations.html »).
-# Vercel sert les pages ainsi (cleanUrls dans vercel.json) et redirige les anciennes adresses en .html.
+# Next.js sert les pages ainsi (src/pages) et redirige les anciennes adresses en .html (src/middleware.ts).
 NOMS_PAGES = sorted({f[:-5] for f, _ in PAGES_PUBLIEES} - {'index'}, key=len, reverse=True)
 _SANS_HTML = _re_url.compile(r'(?<=[/"\'=])(' + '|'.join(map(_re_url.escape, NOMS_PAGES)) + r')\.html\b')
 
@@ -1385,12 +1387,12 @@ def sans_html(code):
     return _re_url.sub(r'(?<=["\'])index\.html\b', './', code)   # index.html → ./ (page d'accueil du dossier)
 
 
-for fichier in [*OUT.glob('*.html'), *(OUT / 'en').glob('*.html'), OUT / 'assets' / 'data.js', OUT / 'assets' / 'data-en.js']:
+for fichier in [*CONTENU.glob('*.html'), *(CONTENU / 'en').glob('*.html'), PUBLIC / 'assets' / 'data.js', PUBLIC / 'assets' / 'data-en.js']:
     fichier.write_text(sans_html(fichier.read_text()))
-old_index = OUT / 'assets' / 'search-index.js'
+old_index = PUBLIC / 'assets' / 'search-index.js'
 if old_index.exists():
     old_index.unlink()
-print('ok :', len(list(OUT.glob('*.html'))), 'pages')
+print('ok :', len(list(CONTENU.glob('*.html'))), 'pages')
 
 # =========================================================== Plan du site (sitemap.xml) et robots.txt
 import datetime  # noqa: E402
@@ -1402,7 +1404,7 @@ import html as _html, re as _re  # noqa: E402
 
 def images_page(f):
     """Images visibles d'une page (balises img et photo du bandeau), pour le plan du site."""
-    code = (OUT / f).read_text()
+    code = (CONTENU / f).read_text()
     vues = []
     for src in _re.findall(r'<img [^>]*src="(images/[^"]+)"', code) + _re.findall(r"background-image:url\('(images/[^']+)'\)", code):
         if src not in vues and not src.startswith('images/logo'):
@@ -1422,9 +1424,9 @@ def url_xml(f, langue):
 
 
 urls = '\n'.join(url_xml(f, langue) for langue in ('fr', 'en') for f, robots in PAGES_PUBLIEES if robots.startswith('index'))
-(OUT / 'sitemap.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
+(PUBLIC / 'sitemap.xml').write_text(f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 {urls}
 </urlset>
 ''')
-(OUT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {seo.BASE_URL}sitemap.xml\n')
+(PUBLIC / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {seo.BASE_URL}sitemap.xml\n')

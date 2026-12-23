@@ -1,28 +1,34 @@
-// Fonction Vercel : reçoit les formulaires du site,
+// Route Next.js POST /api/envoyer : reçoit les formulaires du site,
 //   1. les enregistre dans la base Neon Postgres (table « demandes » ; documents joints dans la table « fichiers »),
 //   2. envoie la demande par e-mail dans la boîte Microsoft 365 de l'école (Microsoft Graph),
 //      avec le récapitulatif PDF et les documents du candidat (joints s'ils tiennent dans l'e-mail, et toujours en lien),
 //   3. envoie un accusé de réception à la personne, si elle a donné son adresse e-mail.
-// Base : api/_base.js ; documents : api/fichier.js ; mise en page des e-mails : api/_gabarits.js ;
-// logo intégré : api/_logo.js ; récapitulatif PDF : api/_pdf.js (français pour l'école, langue du formulaire pour la personne).
+// Base : src/serveur/base.js ; documents : src/pages/api/fichier.js ; mise en page des e-mails : src/serveur/gabarits.js ;
+// logo intégré : src/serveur/logo.js ; récapitulatif PDF : src/serveur/pdf.js (français pour l'école, langue du formulaire pour la personne).
 //
-// Les secrets ne sont jamais dans le code : ils se règlent dans Vercel → Settings → Environment Variables.
+// Les secrets ne sont jamais dans le code : ils se règlent dans Coolify → l'application → Environment Variables (voir DEPLOY.md).
 //   MS_CLIENT_SECRET : la « Valeur » du secret client de l'application « Echoresta » (Microsoft Entra ID)
-//   DATABASE_URL     : adresse de connexion Neon (ajoutée automatiquement quand Neon est relié au projet Vercel)
+//   DATABASE_URL     : adresse de connexion à la base Neon (console Neon → Connect)
 // Facultatif (valeurs par défaut ci-dessous) : MS_TENANT_ID, MS_CLIENT_ID, MAIL_FROM (boîte qui envoie), MAIL_TO (boîte qui reçoit).
-// La demande est acceptée si elle a été enregistrée ou envoyée ; sinon la page propose WhatsApp (voir assets/main.js).
+// La demande est acceptée si elle a été enregistrée ou envoyée ; sinon la page propose WhatsApp (voir public/assets/main.js).
 
-const { sql, preparer } = require('./_base');
-const { emailEcole, emailDemandeur, LOGO_CID, personne, SITE } = require('./_gabarits');
-const { pdfDemande } = require('./_pdf');
-const LOGO = require('./_logo');
+import base from '@/serveur/base';
+import gabarits from '@/serveur/gabarits';
+import pdf from '@/serveur/pdf';
+import LOGO from '@/serveur/logo';
+import { origineAutorisee } from '@/serveur/origine';
+
+const { sql, preparer } = base;
+const { emailEcole, emailDemandeur, LOGO_CID, personne, SITE } = gabarits;
+const { pdfDemande } = pdf;
 
 const TENANT = process.env.MS_TENANT_ID || 'ffe8f65f-6b4d-42cc-b8f8-b6a4febd98e4';
 const CLIENT = process.env.MS_CLIENT_ID || 'af5fc564-d935-48aa-b512-d72830c631a0';
 const DE = process.env.MAIL_FROM || 'contact@echoresta.ci';
 const A = process.env.MAIL_TO || DE;
 
-// Pages autorisées à utiliser la fonction (le site, ses aperçus Vercel, les essais en local)
+// Pages autorisées à utiliser la fonction (le site, ses anciens aperçus Vercel, les essais en local) ;
+// une page servie par ce même serveur (ex. adresse provisoire donnée par Coolify) l'est toujours : voir src/serveur/origine.js
 const ORIGINES = [/^https:\/\/(www\.)?echoresta\.ci$/, /^https:\/\/echoresta[a-z0-9-]*\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
 const MAX_CHAMPS = 80, MAX_CLE = 200, MAX_VALEUR = 5000, MAX_SUJET = 200, MAX_SECTIONS = 12, MAX_FICHIERS = 10, MAX_CONSENTEMENT = 500;
 const ACCUSES_PAR_JOUR = 3; // accusés de réception au plus par adresse et par 24 h (évite d'utiliser le site pour écrire à quelqu'un en boucle)
@@ -92,7 +98,7 @@ const pieceJointe = (nom, type, base64) => ({ '@odata.type': '#microsoft.graph.f
 
 // Envoi d'un message HTML, avec le logo joint « en ligne » (affiché dans le message, sans téléchargement)
 // et les pièces jointes : récapitulatif PDF, documents du candidat
-async function envoyer({ a, sujet, html, repondreA, pieces = [] }) {
+async function envoyerEmail({ a, sujet, html, repondreA, pieces = [] }) {
   const message = {
     subject: sujet,
     body: { contentType: 'HTML', content: html },
@@ -124,13 +130,12 @@ const lireFichiers = f => (Array.isArray(f) ? f : []).slice(0, MAX_FICHIERS)
   .map(x => ({ id: String(x.id), cle: String(x.cle) }));
 
 // ------------------------------------------------------------------ Réception d'un formulaire
-module.exports = async (req, res) => {
+export default async function envoyer(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ ok: false });
   }
-  const origine = req.headers.origin;
-  if (origine && !ORIGINES.some(o => o.test(origine))) return res.status(403).json({ ok: false });
+  if (!origineAutorisee(req, ORIGINES)) return res.status(403).json({ ok: false });
 
   let b = req.body || {};
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
@@ -196,14 +201,14 @@ module.exports = async (req, res) => {
     try {
       const m = emailEcole(d);
       try {
-        await envoyer({ a: A, sujet: m.sujet, html: m.html, repondreA: d.repondreA, pieces: piecesEcole });
+        await envoyerEmail({ a: A, sujet: m.sujet, html: m.html, repondreA: d.repondreA, pieces: piecesEcole });
       } catch (e) {
         if (!d.documents.some(f => f.joint)) throw e;
         // Message refusé avec les documents (taille…) : nouvel essai avec les seuls liens de téléchargement
         console.error('Microsoft Graph (école, avec documents) :', e.message);
         d.documents.forEach(f => { f.joint = false; });
         const m2 = emailEcole(d);
-        await envoyer({ a: A, sujet: m2.sujet, html: m2.html, repondreA: d.repondreA, pieces: piecesEcole.slice(0, pdfs.ecole ? 1 : 0) });
+        await envoyerEmail({ a: A, sujet: m2.sujet, html: m2.html, repondreA: d.repondreA, pieces: piecesEcole.slice(0, pdfs.ecole ? 1 : 0) });
       }
       envoye = true;
     } catch (e) { console.error('Microsoft Graph (école) :', e.message); d.erreur = e.message; }
@@ -213,7 +218,7 @@ module.exports = async (req, res) => {
         else {
           const m = emailDemandeur(d);
           const pdf = pdfs.personne;
-          await envoyer({ a: d.repondreA, sujet: m.sujet, html: m.html, pieces: pdf ? [pieceJointe(pdf.nom, 'application/pdf', pdf.contenu.toString('base64'))] : [] });
+          await envoyerEmail({ a: d.repondreA, sujet: m.sujet, html: m.html, pieces: pdf ? [pieceJointe(pdf.nom, 'application/pdf', pdf.contenu.toString('base64'))] : [] });
           accuse = 'envoyé';
         }
       } catch (e) { console.error('Microsoft Graph (accusé) :', e.message); accuse = 'échec : ' + e.message.slice(0, 200); }
@@ -229,4 +234,7 @@ module.exports = async (req, res) => {
   if (!enregistre && !envoye) return res.status(502).json({ ok: false, enregistre, envoye });
   return res.status(200).json({ ok: true, enregistre, envoye, accuse: accuse === 'envoyé', pdf: Boolean(d.pdf && d.pdf.fr),
                                documents: d.documents.length, ...(d.id ? { numero: d.id } : {}) });
-};
+}
+
+// Corps JSON lu par Next.js (1 Mo au plus : une fiche complète en fait quelques dizaines de Ko ; les documents passent par /api/fichier)
+export const config = { api: { bodyParser: { sizeLimit: '1mb' } } };

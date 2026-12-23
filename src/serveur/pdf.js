@@ -1,12 +1,12 @@
-// Récapitulatif PDF d'une demande, joint aux e-mails (api/envoyer.js) pour garder une trace de la demande.
+// Récapitulatif PDF d'une demande, joint aux e-mails (/api/envoyer) pour garder une trace de la demande.
 // Mise en page dans le style du site : Merriweather et Open Sans, bleu nuit et rouge, logo EchoResta.
-// Fichier préfixé par « _ » : Vercel ne le publie pas comme une adresse.
+// Code du serveur uniquement (jamais envoyé au navigateur).
 
 const { PDFDocument, PDFString, rgb, setCharacterSpacing } = require('pdf-lib');
 const fontkit = require('@pdf-lib/fontkit');
-const POLICES = require('./_polices');
-const LOGO = require('./_logo');
-const { TYPES, personne, dateLongue, tailleLisible } = require('./_gabarits');
+const POLICES = require('./polices');
+const LOGO = require('./logo');
+const { TYPES, personne, dateLongue, tailleLisible } = require('./gabarits');
 
 const hex = h => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
 const C = { navy: hex('#13296b'), red: hex('#c0152f'), ink: hex('#222222'), muted: hex('#6b6f7b'), line: hex('#e3e6ee'),

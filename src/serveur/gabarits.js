@@ -1,8 +1,8 @@
-// Mise en page des e-mails envoyés par api/envoyer.js :
+// Mise en page des e-mails envoyés par /api/envoyer :
 //   - emailEcole     : la demande reçue dans la boîte de l'école (toujours en français) ;
 //   - emailDemandeur : l'accusé de réception envoyé à la personne (en français ou en anglais).
 // HTML pour e-mails : tableaux et styles en ligne, seuls compris par Outlook, Gmail et les messageries mobiles.
-// Fichier préfixé par « _ » : Vercel ne le publie pas comme une adresse.
+// Code du serveur uniquement (jamais envoyé au navigateur).
 
 const C = { navy: '#13296b', red: '#c0152f', ink: '#222222', muted: '#6b6f7b', line: '#e3e6ee', soft: '#f3f5fa', green: '#15803d' };
 const SERIF = "Georgia,'Times New Roman',serif";

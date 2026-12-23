@@ -1,4 +1,4 @@
-// Fonction Vercel : documents joints aux fiches candidat (CV, photo, diplômes).
+// Route Next.js : documents joints aux fiches candidat (CV, photo, diplômes).
 //   POST /api/fichier : reçoit UN fichier (corps brut, 4 Mo au plus) et le range dans la base Neon (table « fichiers »).
 //                       En-têtes : X-Nom-Fichier (nom encodé avec encodeURIComponent), X-Champ (ex. « Votre CV »).
 //                       Réponse : { ok, id, cle } ; la page les transmet ensuite à /api/envoyer avec le reste de la fiche.
@@ -6,11 +6,15 @@
 // Le type du fichier est reconnu à son contenu (PDF, Word, JPEG, PNG, WebP, HEIC), pas à son nom.
 // Un fichier qui n'a été relié à aucune demande est effacé au bout de 24 h.
 
-const crypto = require('crypto');
-const { sql, preparer } = require('./_base');
+import crypto from 'node:crypto';
+import base from '@/serveur/base';
+import { origineAutorisee } from '@/serveur/origine';
 
+const { sql, preparer } = base;
+
+// Pages autorisées (et toujours ce même serveur : voir src/serveur/origine.js)
 const ORIGINES = [/^https:\/\/(www\.)?echoresta\.ci$/, /^https:\/\/echoresta[a-z0-9-]*\.vercel\.app$/, /^http:\/\/localhost(:\d+)?$/];
-const MAX_OCTETS = 4 * 1024 * 1024;   // Vercel refuse les corps de plus de 4,5 Mo
+const MAX_OCTETS = 4 * 1024 * 1024;   // 4 Mo par fichier, comme annoncé sur la fiche candidat
 const PAR_HEURE = 40;                 // fichiers au plus par visiteur et par heure
 const DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const EXTENSIONS = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic',
@@ -40,7 +44,8 @@ function nomPropre(brut, type) {
   return n.replace(/\s+(\.[a-z0-9]+)$/i, '$1');
 }
 
-// Empreinte du visiteur (adresse IP chiffrée, jamais gardée en clair) pour limiter les envois
+// Empreinte du visiteur (adresse IP chiffrée, jamais gardée en clair) pour limiter les envois.
+// Derrière le proxy de Coolify, l'adresse du visiteur arrive dans l'en-tête X-Forwarded-For.
 const empreinte = req => {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim();
   return crypto.createHmac('sha256', process.env.MS_CLIENT_SECRET || process.env.DATABASE_URL || 'echoresta').update(ip).digest('hex').slice(0, 20);
@@ -59,8 +64,7 @@ async function lireCorps(req) {
 }
 
 async function recevoir(req, res) {
-  const origine = req.headers.origin;
-  if (origine && !ORIGINES.some(o => o.test(origine))) return res.status(403).json({ ok: false });
+  if (!origineAutorisee(req, ORIGINES)) return res.status(403).json({ ok: false });
   if (Number(req.headers['content-length'] || 0) > MAX_OCTETS) return res.status(413).json({ ok: false, erreur: 'taille' });
   const corps = await lireCorps(req);
   if (!corps || corps.length > MAX_OCTETS) return res.status(413).json({ ok: false, erreur: 'taille' });
@@ -102,7 +106,7 @@ async function telecharger(req, res) {
   return res.status(200).send(Buffer.from(f.contenu, 'base64'));
 }
 
-module.exports = async (req, res) => {
+export default async function fichier(req, res) {
   if (!sql) return res.status(503).json({ ok: false, erreur: 'configuration' });
   try {
     if (req.method === 'POST') return await recevoir(req, res);
@@ -113,7 +117,7 @@ module.exports = async (req, res) => {
     console.error('Fichier :', e.message);
     return res.status(500).json({ ok: false });
   }
-};
+}
 
-module.exports.typeDe = typeDe;
-module.exports.nomPropre = nomPropre;
+// Corps brut (le fichier lui-même), lu par lireCorps ; réponse jusqu'à 4 Mo (téléchargement d'un document)
+export const config = { api: { bodyParser: false, responseLimit: false } };

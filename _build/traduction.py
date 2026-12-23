@@ -1,8 +1,8 @@
-"""Version anglaise du site (dossier en/).
+"""Version anglaise du site (dossier contenu/en/).
 
 Chaque page française générée est traduite à partir du dictionnaire _build/traduction_en.json
-(texte français → texte anglais), puis écrite dans en/ avec des liens adaptés.
-Les scripts ont aussi leur version anglaise : assets/main-en.js et assets/data-en.js.
+(texte français → texte anglais), puis écrite dans contenu/en/ avec des liens adaptés.
+Les scripts ont aussi leur version anglaise : public/assets/main-en.js et public/assets/data-en.js.
 Un texte absent du dictionnaire reste en français : la liste est écrite dans _build/traduction_manquante.json
 et le nombre s'affiche à la fin de la construction. Pour le traduire, ajoutez-le au dictionnaire.
 """
@@ -12,7 +12,7 @@ from bs4 import BeautifulSoup, NavigableString, Comment, Tag
 
 EN = json.loads((S / 'traduction_en.json').read_text())
 MANQUANT = {}
-EN_DIR = OUT / 'en'
+EN_DIR = CONTENU / 'en'
 EN_DIR.mkdir(exist_ok=True)
 
 INLINE = {'a', 'strong', 'b', 'em', 'i', 'span', 'small', 'br', 'svg', 'use', 'sup', 'sub', 'u', 'abbr', 'time', 'mark', 's'}
@@ -100,7 +100,7 @@ def _relatif(u):
 
 
 def traduire_page(fichier):
-    soup = BeautifulSoup((OUT / fichier).read_text(), 'html.parser')
+    soup = BeautifulSoup((CONTENU / fichier).read_text(), 'html.parser')
     soup.html['lang'] = 'en'
     _traduire_corps(soup.body, fichier)
     soup.title.string = tr(soup.title.string, fichier)
@@ -169,7 +169,7 @@ def _js(t):
     return t.replace('\\', '\\\\').replace("'", "\\'")
 
 
-js = (OUT / 'assets' / 'main.js').read_text()
+js = (PUBLIC / 'assets' / 'main.js').read_text()
 for c in JS_CHAINES:
     if f"'{c}'" not in js:
         MANQUANT.setdefault(c, 'main.js (chaîne introuvable)')
@@ -177,7 +177,7 @@ for c in JS_CHAINES:
 for c in JS_FRAGMENTS:
     js = js.replace(c, '>' + tr(c[1:-1], 'main.js') + '<')
 js = js.replace("'fr-FR'", "'en-GB'").replace("' à '", "' at '").replace("' n° '", "' no. '").replace("'n° '", "'no. '")
-(OUT / 'assets' / 'main-en.js').write_text(js)
+(PUBLIC / 'assets' / 'main-en.js').write_text(js)
 
 data_en = {
     'SEARCH_INDEX': [dict(e, t=tr(e['t'], 'data.js'), d=tr(e['d'], 'data.js')) for e in data['SEARCH_INDEX']],
@@ -186,7 +186,7 @@ data_en = {
 }
 for e in data_en['SEARCH_INDEX']:
     e['t'], e['d'] = _h.unescape(e['t']), _h.unescape(e['d'])
-(OUT / 'assets' / 'data-en.js').write_text(''.join(f'window.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in data_en.items()))
+(PUBLIC / 'assets' / 'data-en.js').write_text(''.join(f'window.{k}={json.dumps(v, ensure_ascii=False)};\n' for k, v in data_en.items()))
 
 PAGES_EN = [f for f, robots in PAGES_PUBLIEES if robots.startswith('index')]
 for f in PAGES_EN:
